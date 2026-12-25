@@ -31,16 +31,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: ubuntu-latest
-            job-name: "Linux Tests"
-            gradle-tasks: "build"
-            max-workers: 3
-
-          - os: macos-latest
-            job-name: "iOS Simulator tests"
-            gradle-tasks: "iosSimulatorArm64Test"
-            max-workers: 2
+        # GitHub never assigns a hosted macOS runner to the paullarionov/kotlin-sdk fork:
+        # the iOS job waits in the queue until it is cancelled. The iOS Simulator tests
+        # therefore run only in the upstream repository. `exclude` cannot remove an
+        # `include` entry, so the whole list is chosen by repository.
+        include: >-
+          ${{ fromJSON(github.repository == 'modelcontextprotocol/kotlin-sdk'
+            && '[{"os": "ubuntu-latest", "job-name": "Linux Tests", "gradle-tasks": "build", "max-workers": 3},
+                 {"os": "macos-latest", "job-name": "iOS Simulator tests", "gradle-tasks": "iosSimulatorArm64Test", "max-workers": 2}]'
+            || '[{"os": "ubuntu-latest", "job-name": "Linux Tests", "gradle-tasks": "build", "max-workers": 3}]') }}
 
     steps:
       - uses: actions/checkout@v7
